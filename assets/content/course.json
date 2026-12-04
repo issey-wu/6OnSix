@@ -1512,7 +1512,7 @@
     {
       "id": "back-row",
       "term": "Back row",
-      "definition": "The three players in zones 5, 6 and 1 at the serve. They may not block, and to attack a ball that is fully above the net they must jump from behind the attack line.",
+      "definition": "The three players in zones 5, 6 and 1 at the serve. They may not block, and to attack a ball that is fully above the net they must hit it from behind the attack line, taking off from behind it if they jump.",
       "example": "A back-row player who jumps from behind the attack line may attack above the net.",
       "related": [
         "zones",

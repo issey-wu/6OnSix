@@ -6,6 +6,7 @@ import 'package:six_on_six/app/providers.dart';
 import 'package:six_on_six/app/router.dart';
 import 'package:six_on_six/core/data/in_memory_progress_repository.dart';
 import 'package:six_on_six/core/domain/clock.dart';
+import 'package:six_on_six/core/domain/progress_repository.dart';
 import 'package:six_on_six/core/domain/user_state.dart';
 
 /// Opens the whole app with [state] and the real course, with Reduce Motion
@@ -15,6 +16,7 @@ Future<ProviderContainer> pumpWholeApp(
   required StoredState state,
   String? location,
   Clock? clock,
+  ProgressRepository? repository,
   Size size = const Size(1170, 2532),
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -28,7 +30,7 @@ Future<ProviderContainer> pumpWholeApp(
     overrides: [
       initialStateProvider.overrideWithValue(state),
       progressRepositoryProvider.overrideWithValue(
-        InMemoryProgressRepository(state),
+        repository ?? InMemoryProgressRepository(state),
       ),
       if (clock != null) clockProvider.overrideWithValue(clock),
     ],

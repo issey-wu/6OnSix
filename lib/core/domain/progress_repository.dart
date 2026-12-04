@@ -40,4 +40,9 @@ abstract interface class ProgressRepository {
   /// Clears progress (completions, answers, XP, streak). Settings and the
   /// name are kept.
   Future<void> resetProgress();
+
+  /// Clears everything a learner has done (progress, motivation, name,
+  /// avatar and league) and saves [settings], all in one transaction, so a
+  /// failure leaves the saved state as it was.
+  Future<void> startOver(AppSettings settings);
 }

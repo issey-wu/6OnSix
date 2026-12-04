@@ -53,9 +53,21 @@ class _FakeContent implements ContentRepository {
   Future<Course> loadCourse() async => _course;
 }
 
-Future<void> _pump(WidgetTester tester) async {
+/// Lets everything finish. With animations on, some (like Ace) never stop,
+/// so it pumps for a fixed time instead of waiting for them to settle.
+Future<void> _settle(WidgetTester tester, {required bool animations}) async {
+  if (!animations) {
+    await tester.pumpAndSettle();
+    return;
+  }
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
+Future<void> _pump(WidgetTester tester, {bool animations = false}) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
-      const FakeAccessibilityFeatures(disableAnimations: true);
+      FakeAccessibilityFeatures(disableAnimations: !animations);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   // A replay: the lesson is already done, so the skip button shows.
   const state = StoredState(
@@ -75,9 +87,9 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const SixOnSixApp()),
   );
-  await tester.pumpAndSettle();
+  await _settle(tester, animations: animations);
   container.read(routerProvider).go('/lesson/u1.l1');
-  await tester.pumpAndSettle();
+  await _settle(tester, animations: animations);
 }
 
 void main() {
@@ -99,5 +111,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('First card'), findsOneWidget);
     expect(find.byKey(const ValueKey('cards-on')), findsNothing);
+  });
+
+  testWidgets('turning cards on and skipping again mid-transition is safe', (
+    tester,
+  ) async {
+    await _pump(tester, animations: true);
+    await tester.tap(find.byKey(const ValueKey('skip-cards')));
+    await _settle(tester, animations: true);
+
+    // Back to the cards, then skip again before the old question has
+    // finished fading out. AnimatedSwitcher drops an outgoing child that
+    // shares the new child's key, so the two question screens never use
+    // the same global keys at once.
+    await tester.tap(find.byKey(const ValueKey('cards-on')));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.byKey(const ValueKey('skip-cards')));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+
+    await _settle(tester, animations: true);
+    expect(find.text('First question.'), findsOneWidget);
   });
 }

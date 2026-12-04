@@ -102,22 +102,25 @@ class CourseButton extends ConsumerWidget {
     final isNew = ref.watch(
       settingsProvider.select((s) => !s.tipsSeen.contains(coursesSeenId)),
     );
+    void open() {
+      ref.read(settingsProvider.notifier).tipSeen(coursesSeenId);
+      unawaited(showCourses(context));
+    }
+
     return Semantics(
       button: true,
       label: isNew
           ? 'Courses: indoor volleyball. New courses coming soon'
           : 'Courses: indoor volleyball',
+      onTap: open,
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('courses'),
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          ref.read(settingsProvider.notifier).tipSeen(coursesSeenId);
-          unawaited(showCourses(context));
-        },
+        onTap: open,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Center(
             child: Stack(
               clipBehavior: Clip.none,
@@ -367,87 +370,99 @@ class _TeaserScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          ColoredBox(
-            color: course.tint,
-            child: SafeArea(
-              bottom: false,
-              child: SizedBox(
-                height: 300,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      top: 4,
-                      left: 4,
-                      child: IconButton(
-                        tooltip: 'Close',
-                        icon: const Icon(Icons.close_rounded),
-                        color: course.ink,
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ),
-                    Positioned(
-                      top: 16,
-                      right: 16,
-                      child: _ComingSoonChip(color: tokens.brandRed),
-                    ),
-                    Align(
-                      alignment: const Alignment(-0.45, 0.25),
-                      child: course.court,
-                    ),
-                    const Positioned(
-                      right: 8,
-                      bottom: -20,
-                      child: Ace(height: 170, action: AceAction.cheer),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          // The header scrolls with the facts, so the Got it button stays
+          // on screen even on a short viewport, such as landscape.
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+              padding: EdgeInsets.zero,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    course.heading,
-                    style: text.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  course.intro,
-                  style: text.bodyLarge?.copyWith(color: tokens.textSecondary),
-                ),
-                const SizedBox(height: 16),
-                for (final (icon, fact) in course.facts)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: course.tint,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(icon, size: 24, color: course.ink),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            fact,
-                            style: text.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                ColoredBox(
+                  color: course.tint,
+                  child: SafeArea(
+                    bottom: false,
+                    child: SizedBox(
+                      height: 300,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 4,
+                            left: 4,
+                            child: IconButton(
+                              tooltip: 'Close',
+                              icon: const Icon(Icons.close_rounded),
+                              color: course.ink,
+                              onPressed: () => Navigator.pop(context),
                             ),
                           ),
-                        ),
-                      ],
+                          Positioned(
+                            top: 16,
+                            right: 16,
+                            child: _ComingSoonChip(color: tokens.brandRed),
+                          ),
+                          Align(
+                            alignment: const Alignment(-0.45, 0.25),
+                            child: course.court,
+                          ),
+                          const Positioned(
+                            right: 8,
+                            bottom: -20,
+                            child: Ace(height: 170, action: AceAction.cheer),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          course.heading,
+                          style: text.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        course.intro,
+                        style: text.bodyLarge?.copyWith(
+                          color: tokens.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      for (final (icon, fact) in course.facts)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: course.tint,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(icon, size: 24, color: course.ink),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  fact,
+                                  style: text.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -624,6 +639,7 @@ class ComingSoonUnit extends StatelessWidget {
       child: Semantics(
         button: true,
         label: '$label, coming soon',
+        onTap: open,
         excludeSemantics: true,
         child: GestureDetector(
           onTap: open,

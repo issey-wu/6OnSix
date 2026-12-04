@@ -106,17 +106,19 @@ class _ProfileButton extends ConsumerWidget {
     final tokens = AppTokens.of(context);
     final avatar = ref.watch(avatarProvider);
     final name = ref.watch(nameProvider);
+    void open() => unawaited(context.push('/profile'));
     return Semantics(
       button: true,
       label: 'Your profile',
+      onTap: open,
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('profile-button'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => unawaited(context.push('/profile')),
+        onTap: open,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Center(
             child: avatar != null
                 ? AvatarView(avatar: avatar, size: 34)

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:six_on_six/app/logger.dart';
 import 'package:six_on_six/app/providers.dart';
 import 'package:six_on_six/app/theme.dart';
 import 'package:six_on_six/core/domain/motivation.dart';
@@ -14,6 +15,8 @@ import 'package:six_on_six/features/goal/presentation/reminder_tiles.dart';
 
 /// App version shown under About. Keep in step with pubspec.yaml.
 const appVersion = '0.2.0';
+
+const _logger = AppLogger('settings');
 
 /// Settings: appearance, sound, haptics, goal and reminders, about, the
 /// developer menu, and reset progress.
@@ -150,7 +153,9 @@ class SettingsScreen extends ConsumerWidget {
                   semanticLabel: 'Ace the eagle, looking sad',
                 ),
               );
-              if (confirmed && context.mounted) startOver(context, ref);
+              if (confirmed && context.mounted) {
+                await _startOver(context, ref);
+              }
             },
           ),
           const SizedBox(height: 24),
@@ -160,19 +165,30 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Clears everything a learner has done (progress, quests, league, name,
-/// avatar, tips and the app date) and returns to the welcome screen, as if
-/// the app had just been installed. Settings like sound and theme stay.
-void startOver(BuildContext context, WidgetRef ref) {
-  ref.read(progressProvider.notifier).reset();
-  ref.read(motivationProvider.notifier).replace(const MotivationState());
-  ref.read(nameProvider.notifier).set(null);
-  ref.read(avatarProvider.notifier).set(null);
-  ref.read(leagueProvider.notifier).reset();
-  final settings = ref.read(settingsProvider);
-  ref
-      .read(settingsProvider.notifier)
-      .update(settings.copyWith(welcomeSeen: false, tipsSeen: const {}));
-  ref.read(clockShiftProvider.notifier).reset();
-  context.go('/welcome');
+/// Resets the learner after the confirm sheet. Goes to the welcome screen
+/// only once everything has been cleared and saved. If saving fails,
+/// nothing changes and a message offers to try again.
+Future<void> _startOver(BuildContext context, WidgetRef ref) async {
+  try {
+    await startOver(ref);
+  } on Object catch (error, stack) {
+    _logger.error('Could not reset progress', error: error, stackTrace: stack);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          key: const ValueKey('reset-failed'),
+          content: const Text(
+            "Couldn't reset your progress. Nothing was changed.",
+          ),
+          action: SnackBarAction(
+            label: 'Try again',
+            onPressed: () => unawaited(_startOver(context, ref)),
+          ),
+        ),
+      );
+    return;
+  }
+  if (context.mounted) context.go('/welcome');
 }

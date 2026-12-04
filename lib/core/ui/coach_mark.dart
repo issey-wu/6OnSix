@@ -216,23 +216,28 @@ class _GuideCard extends StatelessWidget {
           bubbleWidth: 250,
         ),
         const SizedBox(height: 8),
-        Row(
+        // Side by side, as far apart as the row allows. With large text on
+        // a narrow screen they stack, "Got it" on top, so neither is cut off.
+        OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          overflowAlignment: OverflowBarAlignment.end,
+          overflowDirection: VerticalDirection.up,
+          overflowSpacing: 4,
           children: [
-            // Low emphasis and as far from "Got it" as the row allows.
+            // Low emphasis.
             TextButton(
               key: const ValueKey('tips-skip'),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white70,
-                minimumSize: const Size(0, 44),
+                minimumSize: const Size(0, 48),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
               onPressed: onSkip,
               child: const Text('Skip tutorial'),
             ),
-            const Spacer(),
             FilledButton(
               key: const ValueKey('tips-ok'),
-              style: FilledButton.styleFrom(minimumSize: const Size(120, 44)),
+              style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
               onPressed: onDone,
               child: const Text('Got it'),
             ),

@@ -142,6 +142,24 @@ void main() {
     expect(state.name, 'Issey');
   });
 
+  test('starting over clears everything but keeps settings', () async {
+    final r = repo();
+    await r.load();
+    await r.saveName('Issey');
+    await r.saveAvatar(const Avatar());
+    await r.saveMotivation(const MotivationState(goalChosen: true));
+    await r.saveProgress(const Progress(xp: 40, streak: 3));
+    await r.startOver(const AppSettings(soundOn: false));
+    final state = await repo().load();
+    expect(state.name, isNull);
+    expect(state.avatar, isNull);
+    expect(state.motivation.goalChosen, isFalse);
+    expect(state.league, const LeagueState());
+    expect(state.progress.xp, 0);
+    expect(state.settings.soundOn, isFalse);
+    expect(state.settings.welcomeSeen, isFalse);
+  });
+
   test('motivation and bonus XP are saved', () async {
     final r = repo();
     await r.load();
