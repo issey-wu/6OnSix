@@ -518,7 +518,7 @@ void main() {
 
   testWidgets('profile and settings, dark theme', (tester) async {
     await _pumpApp(tester, dark: true);
-    await _tap(tester, find.text('Profile'));
+    await _tap(tester, find.byKey(const ValueKey('profile-button')));
     await _shot(tester, '13_profile_dark');
     await _tap(tester, find.byTooltip('Settings'));
     await _shot(tester, '14_settings_dark');
@@ -584,12 +584,8 @@ void main() {
 
   testWidgets('developer menu and jump sheet', (tester) async {
     final container = await _pumpApp(tester, state: _returning);
-    container.read(routerProvider).go('/profile/settings');
+    container.read(routerProvider).go('/profile/settings/developer');
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Start over as a new learner'),
-      300,
-    );
     await _shot(tester, '53_developer_menu');
     await _tap(tester, find.text('Jump to any lesson'));
     await _shot(tester, '54_jump_sheet');
@@ -640,5 +636,27 @@ void main() {
     await tester.tapOnText(find.textRange.ofSubstring('side out'));
     await tester.pumpAndSettle();
     await _shot(tester, '61_glossary_link');
+  });
+
+  testWidgets('coming soon: courses and unit 5', (tester) async {
+    await _pumpApp(tester, state: _returning);
+    await _shot(tester, '67_course_button');
+    await _tap(tester, find.byKey(const ValueKey('courses')));
+    await _shot(tester, '68_course_list');
+    await _tap(tester, find.byKey(const ValueKey('course-Beach volleyball')));
+    await _shot(tester, '69_beach_teaser');
+    await _tap(tester, find.text('Got it'));
+    await _tap(tester, find.byKey(const ValueKey('courses')));
+    await _tap(tester, find.byKey(const ValueKey('course-9-man volleyball')));
+    await _shot(tester, '70_nine_man_teaser');
+    await _tap(tester, find.text('Got it'));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('unit-5')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _shot(tester, '71_unit_5_path');
+    await _tap(tester, find.byKey(const ValueKey('unit-5')));
+    await _shot(tester, '72_unit_5_peek');
   });
 }

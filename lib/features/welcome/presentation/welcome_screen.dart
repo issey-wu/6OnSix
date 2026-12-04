@@ -63,21 +63,26 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Semantics(
-                      header: true,
-                      child: Text.rich(
-                        TextSpan(
-                          text: '6 On ',
-                          children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Semantics(
+                          header: true,
+                          child: Text.rich(
                             TextSpan(
-                              text: 'Six',
-                              style: TextStyle(color: tokens.brandOrange),
+                              text: '6 On ',
+                              children: [
+                                TextSpan(
+                                  text: 'Six',
+                                  style: TextStyle(color: tokens.brandOrange),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        style: text.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: tokens.brandRed,
+                            style: text.displaySmall?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: tokens.brandRed,
+                            ),
+                          ),
                         ),
                       ),
                     ),

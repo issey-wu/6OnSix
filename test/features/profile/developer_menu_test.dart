@@ -7,7 +7,7 @@ import 'package:six_on_six/core/domain/user_state.dart';
 
 import '../../support/pump_app.dart';
 
-// Tall enough to show the whole settings list, developer menu included.
+// Tall enough to show the whole settings list and the developer menu.
 const _tall = Size(1170, 6000);
 
 const _state = StoredState(
@@ -27,7 +27,7 @@ void main() {
     final container = await pumpWholeApp(
       tester,
       state: _state,
-      location: '/profile/settings',
+      location: '/profile/settings/developer',
       size: _tall,
     );
     expect(find.text('Holding 1 of $maxStreakFreezes'), findsOneWidget);
@@ -50,7 +50,7 @@ void main() {
     await pumpWholeApp(
       tester,
       state: _state,
-      location: '/profile/settings',
+      location: '/profile/settings/developer',
       size: _tall,
     );
     await _tap(tester, find.text('Jump to any lesson'));
@@ -59,6 +59,34 @@ void main() {
     expect(find.text('Lesson 1 · Up next'), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('jump-u2.l1')));
     expect(find.text('Three touches'), findsOneWidget);
+  });
+
+  testWidgets('Settings opens the developer menu', (tester) async {
+    await pumpWholeApp(
+      tester,
+      state: _state,
+      location: '/profile/settings',
+      size: _tall,
+    );
+    await _tap(tester, find.byKey(const ValueKey('developer-menu')));
+    expect(find.text('Jump to any lesson'), findsOneWidget);
+    expect(find.byKey(const ValueKey('test-reminder')), findsOneWidget);
+  });
+
+  testWidgets('Reset progress starts over at the welcome screen', (
+    tester,
+  ) async {
+    final container = await pumpWholeApp(
+      tester,
+      state: _state,
+      location: '/profile/settings',
+      size: _tall,
+    );
+    await _tap(tester, find.byKey(const ValueKey('reset-progress')));
+    await _tap(tester, find.text('Reset progress').last);
+    expect(container.read(settingsProvider).welcomeSeen, isFalse);
+    expect(container.read(motivationProvider).goalChosen, isFalse);
+    expect(find.text('Get started'), findsOneWidget);
   });
 
   testWidgets('Settings can replay the tutorial', (tester) async {

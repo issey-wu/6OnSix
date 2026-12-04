@@ -124,7 +124,8 @@ void main() {
     expect(motivation.goal, DailyGoal.serious);
     expect(motivation.streakGoal, 30);
     expect(motivation.goalChosen, isTrue);
-    expect(find.text('6 On Six'), findsOneWidget);
+    // Back on the Learn tab.
+    expect(find.byKey(const ValueKey('courses')), findsOneWidget);
   });
 
   test('reaching a 7-day streak gives a freeze and a celebration', () {

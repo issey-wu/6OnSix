@@ -411,7 +411,8 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   /// "Skip tutorial": no more tips from now on.
-  void skipTips() => update(state.copyWith(tipsSeen: Tips.all));
+  void skipTips() =>
+      update(state.copyWith(tipsSeen: {...state.tipsSeen, ...Tips.all}));
 
   /// Developer menu: shows every tip again.
   void replayTips() => update(state.copyWith(tipsSeen: const {}));

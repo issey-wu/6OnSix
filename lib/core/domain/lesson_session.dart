@@ -25,6 +25,9 @@ class LessonSession {
   /// Questions still to answer, counting the current one.
   int get remaining => _queue.length;
 
+  /// The questions still to come, the current one first.
+  Iterable<Question> get upcoming => _queue;
+
   /// Share of questions answered correctly so far, from 0 to 1.
   double get progress => total == 0 ? 1 : _correct / total;
 

@@ -413,7 +413,7 @@ Short and lively, about 150 to 600 ms. Nothing delays the learner from continuin
 
 ### Tone of voice
 
-Like a friendly, encouraging coach. Short sentences, with volleyball flavor in praise lines ("Ace!", "Clean pass!", "Kill!"). Never sarcastic or shaming about mistakes.
+Like a friendly, encouraging coach. Short sentences, with volleyball flavor in praise lines ("Ace!", "Clean pass!", "Great set!"). Never sarcastic or shaming about mistakes.
 
 ## 9. Sound and haptics
 

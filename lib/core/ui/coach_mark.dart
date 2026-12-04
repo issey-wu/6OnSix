@@ -10,7 +10,9 @@ import 'package:six_on_six/core/ui/ace.dart';
 // part, and Ace explains that part in a speech bubble. Tapping the lit-up
 // part both closes the mark and uses the part (tap an answer, tap Check),
 // so the guide never costs the learner extra taps. "Got it" closes the
-// mark; "Skip tutorial" (after a confirmation) turns off every tip.
+// mark; "Skip tutorial" (after a confirmation) turns off every tip. Skip is
+// a small text link at the far side of the bubble from "Got it", so it is
+// always there but hard to tap by mistake, and it never covers the screen.
 
 /// Darkens the screen around [target] and has Ace say [text] beside it.
 /// Completes when the learner taps "Got it" or the lit-up part, or with
@@ -141,12 +143,6 @@ class _CoachMarkState extends State<_CoachMark> {
       mood: widget.mood,
       action: widget.action,
       onDone: _done,
-    );
-    // "Skip tutorial" always sits in a top corner, or in a bottom corner
-    // when the lit-up part is at the top, such as the hint button.
-    const skipRoom = 56.0;
-    final skipAtTop = hole == null || hole.top > padding.top + skipRoom + 8;
-    final skip = _SkipButton(
       onSkip: () {
         if (_closing) return;
         _closing = true;
@@ -178,64 +174,31 @@ class _CoachMarkState extends State<_CoachMark> {
             Positioned(
               left: 12,
               right: 12,
-              top: below
-                  ? hole.bottom + 12
-                  : padding.top + 12 + (skipAtTop ? skipRoom : 0),
-              bottom: below
-                  ? padding.bottom + 12 + (skipAtTop ? 0 : skipRoom)
-                  : size.height - hole.top + 12,
+              top: below ? hole.bottom + 12 : padding.top + 12,
+              bottom: below ? padding.bottom + 12 : size.height - hole.top + 12,
               child: Center(child: SingleChildScrollView(child: card)),
             ),
-          Positioned(
-            right: 12,
-            top: skipAtTop ? padding.top + 10 : null,
-            bottom: skipAtTop ? null : padding.bottom + 10,
-            child: skip,
-          ),
         ],
       ),
     );
   }
 }
 
-/// "Skip tutorial", in the same place on every tip.
-class _SkipButton extends StatelessWidget {
-  const new({required this.onSkip});
-
-  final VoidCallback onSkip;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    type: MaterialType.transparency,
-    child: OutlinedButton.icon(
-      key: const ValueKey('tips-skip'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.white,
-        side: const BorderSide(color: Colors.white70, width: 2),
-        minimumSize: const Size(0, 40),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        shape: const StadiumBorder(),
-      ),
-      onPressed: onSkip,
-      icon: const Icon(Icons.skip_next_rounded, size: 20),
-      label: const Text('Skip tutorial'),
-    ),
-  );
-}
-
-/// Ace, his bubble, and the Got it button.
+/// Ace, his bubble, the Skip tutorial link and the Got it button.
 class _GuideCard extends StatelessWidget {
   const new({
     required this.text,
     required this.mood,
     required this.action,
     required this.onDone,
+    required this.onSkip,
   });
 
   final String text;
   final AceMood mood;
   final AceAction action;
   final VoidCallback onDone;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -255,6 +218,17 @@ class _GuideCard extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
+            // Low emphasis and as far from "Got it" as the row allows.
+            TextButton(
+              key: const ValueKey('tips-skip'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white70,
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: onSkip,
+              child: const Text('Skip tutorial'),
+            ),
             const Spacer(),
             FilledButton(
               key: const ValueKey('tips-ok'),

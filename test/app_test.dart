@@ -61,11 +61,12 @@ void main() {
       ),
     );
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('6 On Six'), findsOneWidget);
     expect(find.text('Court, positions and roles'), findsOneWidget);
     expect(find.text('Learn'), findsOneWidget);
     expect(find.text('Glossary'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    // The profile opens from the picture at the top, not from a tab.
+    expect(find.text('Profile'), findsNothing);
+    expect(find.byKey(const ValueKey('profile-button')), findsOneWidget);
   });
 
   testWidgets('glossary search filters terms and shows a no-match message', (
