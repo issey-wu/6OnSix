@@ -36,6 +36,14 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // Opened from the Learn tab; back returns there, even when the page
+        // was reached directly (such as after saving an avatar).
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/learn'),
+        ),
         title: const Text('Profile'),
         actions: [
           IconButton(

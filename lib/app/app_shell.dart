@@ -5,7 +5,8 @@ import 'package:six_on_six/core/ui/motion.dart';
 /// The bottom navigation bar, for the first-run tip that points at it.
 final GlobalKey navBarKey = GlobalKey(debugLabel: 'nav bar');
 
-/// The main app frame: the five tabs and the bottom navigation bar.
+/// The main app frame: the four tabs and the bottom navigation bar. The
+/// profile opens from the Learn tab's top bar instead.
 /// Lessons open above this frame, so the bar is hidden while playing.
 class AppShell extends StatelessWidget {
   const new({required this.shell, super.key});
@@ -41,10 +42,6 @@ class AppShell extends StatelessWidget {
             NavigationDestination(
               icon: Icon(Icons.menu_book_rounded),
               label: 'Glossary',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_rounded),
-              label: 'Profile',
             ),
           ],
         ),

@@ -92,4 +92,10 @@ class InMemoryProgressRepository implements ProgressRepository {
       league: _state.league,
     );
   }
+
+  @override
+  Future<void> startOver(AppSettings settings) async {
+    answers.clear();
+    _state = StoredState(settings: settings);
+  }
 }

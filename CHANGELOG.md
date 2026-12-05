@@ -7,6 +7,38 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added (Round 9: coming soon, Dec 4)
+- The Learn tab's top bar is a row spread across the full width, like
+  Duolingo's, with no title: the learner's picture (opens Profile), a
+  course button, the streak, and today's goal ring with total XP.
+- The "Hey there" greeting above Unit 1 is gone.
+- Profile is no longer a tab. It opens as its own page from the picture,
+  with a back arrow, so the bottom bar has four tabs.
+- The course button opens a course list.
+  Beach volleyball and 9-man volleyball show there as coming soon, each
+  with its own teaser screen.
+- Unit 5, "You make the call", shows at the end of the path as coming soon,
+  with a sneak peek of its lessons and a sample question. Its badge is the
+  referee's raised hand.
+
+### Changed (Round 9: booth polish, Dec 4)
+- The developer menu is its own page, opened from Settings.
+- "Reset progress" and "Start over as a new learner" are now one action:
+  Reset progress clears everything and returns to the welcome screen.
+- Lesson content: the centre line is introduced before the attack line,
+  zone questions no longer give away their answer, and zones are noted as
+  also being called positions.
+- "Opposite" and "libero" link to the glossary from unit 1.
+- Numbers and units ("3 m") no longer split across lines.
+- The "1 to go" note in the lesson bar stays readable as the bar fills.
+- "Skip tutorial" is a small link inside Ace's tip, away from "Got it",
+  rather than a button in a corner that could cover the screen.
+- Ace is smaller on question screens so he covers less of the court.
+- "Kill!" is replaced with "Great set!" in the praise lines.
+- On a replayed lesson, "Skip" on a teaching card now reads "Skip all N
+  teaching cards", and a book button in the top bar turns the cards back on
+  at any point in the lesson.
+
 ### Added (Round 8: badges and reminders, Nov 24)
 - Achievement badges: eight badges with four levels each (streak, XP,
   lessons, perfect lessons, units, quests, glossary words and weak spot

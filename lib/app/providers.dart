@@ -203,6 +203,8 @@ class ProgressController extends Notifier<Progress> {
     ref.read(leagueProvider.notifier).reset();
     _save(ref.read(progressRepositoryProvider).resetProgress(), 'reset');
   }
+
+  void _startedOver() => state = const Progress();
 }
 
 /// Daily goal, quests, chests, streak freezes and the XP boost.
@@ -303,6 +305,8 @@ class MotivationController extends Notifier<MotivationState> {
   void takeFreeze() => _set(state.copyWith(freezes: max(state.freezes - 1, 0)));
 
   void resetStats() => _set(state.resetStats());
+
+  void _startedOver() => state = const MotivationState();
 }
 
 /// Right and wrong counts per question, kept in step with the answer log.
@@ -334,6 +338,8 @@ class AvatarController extends Notifier<Avatar?> {
     state = avatar;
     _save(ref.read(progressRepositoryProvider).saveAvatar(avatar), 'avatar');
   }
+
+  void _startedOver() => state = null;
 }
 
 final leagueProvider = NotifierProvider<LeagueController, LeagueState>(
@@ -384,6 +390,8 @@ class LeagueController extends Notifier<LeagueState> {
 
   /// Back to Rec with no league joined.
   void reset() => _set(const LeagueState());
+
+  void _startedOver() => state = const LeagueState();
 }
 
 final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
@@ -411,10 +419,13 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   /// "Skip tutorial": no more tips from now on.
-  void skipTips() => update(state.copyWith(tipsSeen: Tips.all));
+  void skipTips() =>
+      update(state.copyWith(tipsSeen: {...state.tipsSeen, ...Tips.all}));
 
   /// Developer menu: shows every tip again.
   void replayTips() => update(state.copyWith(tipsSeen: const {}));
+
+  void _startedOver() => state = _freshStart(state);
 }
 
 final nameProvider = NotifierProvider<NameController, String?>(
@@ -430,4 +441,31 @@ class NameController extends Notifier<String?> {
     state = (trimmed == null || trimmed.isEmpty) ? null : trimmed;
     _save(ref.read(progressRepositoryProvider).saveName(state), 'name');
   }
+
+  void _startedOver() => state = null;
+}
+
+/// Settings after starting over: the welcome screen and every tip show again.
+AppSettings _freshStart(AppSettings settings) =>
+    settings.copyWith(welcomeSeen: false, tipsSeen: const {});
+
+/// Clears everything a learner has done (progress, quests, league, name,
+/// avatar, tips and the app date), as if the app had just been installed.
+/// Sound, theme and reminder settings stay.
+///
+/// Everything is saved in one transaction first, and the screens change only
+/// once that has worked. If the save fails, this throws and nothing changes,
+/// so the learner can try again.
+Future<void> startOver(WidgetRef ref) async {
+  await ref
+      .read(progressRepositoryProvider)
+      .startOver(_freshStart(ref.read(settingsProvider)));
+  ref.read(progressProvider.notifier)._startedOver();
+  ref.read(answerStatsProvider.notifier).clear();
+  ref.read(motivationProvider.notifier)._startedOver();
+  ref.read(nameProvider.notifier)._startedOver();
+  ref.read(avatarProvider.notifier)._startedOver();
+  ref.read(leagueProvider.notifier)._startedOver();
+  ref.read(settingsProvider.notifier)._startedOver();
+  ref.read(clockShiftProvider.notifier).reset();
 }

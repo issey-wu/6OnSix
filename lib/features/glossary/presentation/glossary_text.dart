@@ -14,6 +14,7 @@ const _linkableWords = {
   'antenna',
   'setter',
   'libero',
+  'opposite',
   'lineup',
   'rotation',
   'overlap',

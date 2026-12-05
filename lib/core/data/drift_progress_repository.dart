@@ -292,4 +292,17 @@ class DriftProgressRepository implements ProgressRepository {
       );
     });
   }
+
+  @override
+  Future<void> startOver(AppSettings settings) async {
+    final userId = await _ensureUser();
+    await _db.transaction(() async {
+      await resetProgress();
+      await (_db.delete(
+        _db.userExtras,
+      )..where((t) => t.userId.equals(userId))).go();
+      await saveName(null);
+      await saveSettings(settings);
+    });
+  }
 }

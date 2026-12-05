@@ -12,7 +12,7 @@
           "cards": [
             {
               "title": "Welcome to the court",
-              "body": "This is a volleyball court seen from above. It is 18 m long and 9 m wide.",
+              "body": "This is a volleyball court seen from above. It is 18 m long and 9 m wide.",
               "diagram": "court",
               "check": [
                 "u1.l1.q01"
@@ -20,7 +20,7 @@
             },
             {
               "title": "The net",
-              "body": "The net runs across the middle and splits the court into two halves, one for each team. Each half is a 9 m by 9 m square.",
+              "body": "The net runs across the middle, right above the centre line, and splits the court into two halves, one for each team. Each half is a 9 m by 9 m square.",
               "diagram": "court:net",
               "check": [
                 "u1.l1.q07"
@@ -28,7 +28,7 @@
             },
             {
               "title": "The attack line",
-              "body": "On each side, a line runs across the court 3 m from the net. It is called the attack line.",
+              "body": "On each side, a line runs across the court 3 m from the centre line under the net. It is called the attack line.",
               "diagram": "court:attack",
               "check": [
                 "u1.l1.q02"
@@ -36,7 +36,7 @@
             },
             {
               "title": "Six numbered zones",
-              "body": "Your team's half is split into six zones, numbered 1 to 6. In this app, the net is always at the top.",
+              "body": "Your team's half is split into six zones, numbered 1 to 6. Players also call them positions. In this app, the net is always at the top.",
               "diagram": "zones"
             },
             {
@@ -58,7 +58,7 @@
             },
             {
               "title": "Zone 1 serves",
-              "body": "Zone 1 is the right back. The player standing there is the one who serves.",
+              "body": "Zone 1 is the right back. The player in zone 1 is the one who serves, from behind the end line.",
               "diagram": "zones:1",
               "check": [
                 "u1.l1.q03"
@@ -71,7 +71,7 @@
               "type": "tf",
               "prompt": "The net splits the court into two halves, one for each team.",
               "answer": "true",
-              "explanation": "The net runs across the middle, so each team gets one 9 m by 9 m half.",
+              "explanation": "The net runs across the middle, so each team gets one 9 m by 9 m half.",
               "concepts": [
                 "court-size"
               ],
@@ -82,13 +82,13 @@
               "type": "mc",
               "prompt": "How big is a full volleyball court?",
               "options": [
-                "18 m by 9 m",
-                "9 m by 9 m",
-                "20 m by 10 m",
-                "16 m by 8 m"
+                "18 m by 9 m",
+                "9 m by 9 m",
+                "20 m by 10 m",
+                "16 m by 8 m"
               ],
-              "answer": "18 m by 9 m",
-              "explanation": "The court is 18 m long and 9 m wide, so each team gets a 9 m square.",
+              "answer": "18 m by 9 m",
+              "explanation": "The court is 18 m long and 9 m wide, so each team gets a 9 m square.",
               "concepts": [
                 "court-size"
               ],
@@ -97,9 +97,9 @@
             {
               "id": "u1.l1.q03",
               "type": "zone",
-              "prompt": "Tap zone 1.",
+              "prompt": "Which player serves? Tap their zone.",
               "answer": "1",
-              "explanation": "Zone 1 is the right back, where the server starts.",
+              "explanation": "The player in zone 1, the right back, serves. They step behind the end line to do it.",
               "concepts": [
                 "zones"
               ]
@@ -133,9 +133,9 @@
             {
               "id": "u1.l1.q02",
               "type": "tf",
-              "prompt": "The attack line is 3 m from the net.",
+              "prompt": "The attack line is 3 m from the centre line.",
               "answer": "true",
-              "explanation": "The attack line is 3 m from the centre line under the net.",
+              "explanation": "The attack line is 3 m from the centre line, which runs right under the net.",
               "concepts": [
                 "court-lines"
               ],
@@ -144,9 +144,9 @@
             {
               "id": "u1.l1.q06",
               "type": "zone",
-              "prompt": "Tap the middle back zone.",
+              "prompt": "Tap the zone directly behind zone 3.",
               "answer": "6",
-              "explanation": "Zone 6 is the middle of the back row.",
+              "explanation": "Zone 6 sits right behind zone 3, in the middle of the back row.",
               "concepts": [
                 "zones"
               ]
@@ -912,9 +912,9 @@
             {
               "id": "u3.l2.q03",
               "type": "zone",
-              "prompt": "Tap the zone of the player who serves.",
+              "prompt": "Your team just won the serve back and rotated. Tap the zone of the player who serves next.",
               "answer": "1",
-              "explanation": "The player in zone 1 serves.",
+              "explanation": "After rotating, the player who moved into zone 1 serves.",
               "concepts": [
                 "serving"
               ]
@@ -1030,9 +1030,9 @@
             {
               "id": "u3.l3.q05",
               "type": "zone",
-              "prompt": "The libero replaces a middle in the middle back. Tap that zone.",
+              "prompt": "The back-row middle blocker stands between the players in zones 5 and 1. The libero replaces them. Tap that zone.",
               "answer": "6",
-              "explanation": "The middle back is zone 6.",
+              "explanation": "Between zones 5 and 1 is zone 6, the middle of the back row.",
               "concepts": [
                 "libero"
               ]
@@ -1500,7 +1500,7 @@
     {
       "id": "attack-line",
       "term": "Attack line",
-      "definition": "The line 3 m from the centre line on each side. It separates the front zone from the back zone.",
+      "definition": "The line 3 m from the centre line on each side. It separates the front zone from the back zone.",
       "example": "A back-row player must take off from behind the attack line to attack above the net.",
       "related": [
         "front-zone",
@@ -1512,7 +1512,7 @@
     {
       "id": "back-row",
       "term": "Back row",
-      "definition": "The three players in zones 5, 6 and 1 at the serve. They may not block, and must attack from behind the attack line.",
+      "definition": "The three players in zones 5, 6 and 1 at the serve. They may not block, and to attack a ball that is fully above the net they must hit it from behind the attack line, taking off from behind it if they jump.",
       "example": "A back-row player who jumps from behind the attack line may attack above the net.",
       "related": [
         "zones",
@@ -1649,7 +1649,7 @@
     {
       "id": "court",
       "term": "Court",
-      "definition": "The 18 m by 9 m playing area. The net splits it into two 9 m by 9 m halves, one per team.",
+      "definition": "The 18 m by 9 m playing area. The net splits it into two 9 m by 9 m halves, one per team.",
       "example": "Each team defends its own half of the court.",
       "related": [
         "centre-line",
@@ -1936,7 +1936,7 @@
         "back-row",
         "middle-blocker"
       ],
-      "unit": "u3"
+      "unit": "u1"
     },
     {
       "id": "libero-replacement",
@@ -2044,7 +2044,7 @@
     {
       "id": "net-height",
       "term": "Net height",
-      "definition": "2.43 m for men and 2.24 m for women in senior play.",
+      "definition": "2.43 m for men and 2.24 m for women in senior play.",
       "example": "Youth and recreational leagues often use a lower net.",
       "related": [
         "net"
@@ -2380,7 +2380,7 @@
     {
       "id": "service-zone",
       "term": "Service zone",
-      "definition": "The 9 m wide area behind the end line where the server stands.",
+      "definition": "The 9 m wide area behind the end line where the server stands.",
       "example": "The server can serve from anywhere inside the service zone.",
       "related": [
         "end-line",

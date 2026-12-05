@@ -312,10 +312,17 @@ List<Map<String, String>> _readCsv(String path) {
       if (row.any((cell) => cell.isNotEmpty))
         {
           for (var i = 0; i < header.length; i++)
-            header[i]: i < row.length ? row[i].trim() : '',
+            header[i]: i < row.length ? _keepUnits(row[i].trim()) : '',
         },
   ];
 }
+
+/// Joins a number to its unit with a non-breaking space, so "3 m" never
+/// splits across two lines.
+String _keepUnits(String text) => text.replaceAllMapped(
+  RegExp(r'(\d) (m|cm|kg)\b'),
+  (m) => '${m[1]}\u00A0${m[2]}',
+);
 
 /// A small CSV parser that handles quoted cells, doubled quotes and line
 /// breaks inside quotes, which is what spreadsheet apps export.

@@ -14,8 +14,10 @@ import 'package:six_on_six/core/domain/progress.dart';
 import 'package:six_on_six/core/domain/tips.dart';
 import 'package:six_on_six/core/ui/ace.dart';
 import 'package:six_on_six/core/ui/ace_lines.dart';
+import 'package:six_on_six/core/ui/avatar_view.dart';
 import 'package:six_on_six/core/ui/components.dart';
 import 'package:six_on_six/core/ui/motion.dart';
+import 'package:six_on_six/features/learning_path/presentation/coming_soon.dart';
 
 /// The Learn tab: one vertical path of lessons and unit reviews.
 /// What the first-run tips on this screen point at.
@@ -34,37 +36,48 @@ class HomeScreen extends ConsumerWidget {
     final motivation = ref.watch(motivationProvider);
 
     return Scaffold(
+      // Like Duolingo's top bar: a row of the learner's things spread evenly
+      // across the full width, with no title. Here: their profile, the
+      // course (new courses are coming soon), the streak, and today's goal
+      // with their total XP.
       appBar: AppBar(
-        leading: Center(
-          child: KeyedSubtree(
-            key: _streakTipKey,
-            child: StreakBadge(streak: streak),
-          ),
+        automaticallyImplyLeading: false,
+        titleSpacing: 12,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const _ProfileButton(),
+            const CourseButton(),
+            KeyedSubtree(
+              key: _streakTipKey,
+              child: StreakBadge(streak: streak),
+            ),
+            // Today's goal and total XP sit together, as both are XP.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KeyedSubtree(
+                  key: _goalTipKey,
+                  child: GoalRing(
+                    xp: motivation.statsOn(local).xp,
+                    goal: motivation.goal,
+                    onTap: () => context.go('/quests'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Semantics(
+                  label: '${progress.xp} XP',
+                  excludeSemantics: true,
+                  child: Text(
+                    '${progress.xp} XP',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        leadingWidth: 72,
-        centerTitle: true,
-        title: const Text('6 On Six'),
-        actions: [
-          KeyedSubtree(
-            key: _goalTipKey,
-            child: GoalRing(
-              xp: motivation.statsOn(local).xp,
-              goal: motivation.goal,
-              onTap: () => context.go('/quests'),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Semantics(
-            label: '${progress.xp} XP',
-            excludeSemantics: true,
-            child: Text(
-              '${progress.xp} XP',
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(width: 16),
-        ],
       ),
       body: course.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -78,6 +91,52 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         data: (course) => _Path(course: course, progress: progress),
+      ),
+    );
+  }
+}
+
+/// The learner's avatar, or their first initial before they make one.
+/// Opens the Profile tab.
+class _ProfileButton extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = AppTokens.of(context);
+    final avatar = ref.watch(avatarProvider);
+    final name = ref.watch(nameProvider);
+    void open() => unawaited(context.push('/profile'));
+    return Semantics(
+      button: true,
+      label: 'Your profile',
+      onTap: open,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('profile-button'),
+        behavior: HitTestBehavior.opaque,
+        onTap: open,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: avatar != null
+                ? AvatarView(avatar: avatar, size: 34)
+                : CircleAvatar(
+                    radius: 17,
+                    backgroundColor: tokens.brandYellow,
+                    child: Text(
+                      (name == null || name.isEmpty ? 'P' : name[0])
+                          .toUpperCase(),
+                      style: TextStyle(
+                        color: tokens.onYellowOrange,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+          ),
+        ),
       ),
     );
   }
@@ -160,7 +219,7 @@ class _PathState extends ConsumerState<_Path> {
         Tip(
           Tips.tabs,
           navBarKey,
-          'Quests, leagues, a glossary and your profile live down here.',
+          'Quests, leagues and the glossary live down here.',
           action: AceAction.cheer,
         ),
       ],
@@ -192,7 +251,6 @@ class _PathState extends ConsumerState<_Path> {
     final course = widget.course;
     final progress = widget.progress;
     final path = course.path;
-    final name = ref.watch(nameProvider);
     final rules = ref.watch(gameRulesProvider);
     final weak = ref
         .watch(answerStatsProvider)
@@ -200,14 +258,6 @@ class _PathState extends ConsumerState<_Path> {
         .where((id) => course.questionById(id) != null)
         .length;
     final children = <Widget>[
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(
-          name == null ? 'Hey there' : 'Hey, $name',
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(color: AppTokens.of(context).textSecondary),
-        ),
-      ),
       if (weak >= rules.weakSpotMinimum)
         _WeakSpotsCard(
           count: weak,
@@ -276,6 +326,7 @@ class _PathState extends ConsumerState<_Path> {
             : button,
       );
     }
+    children.add(const ComingSoonUnit());
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
       children: [

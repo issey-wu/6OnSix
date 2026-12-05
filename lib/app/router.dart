@@ -11,6 +11,7 @@ import 'package:six_on_six/features/league/presentation/friend_screen.dart';
 import 'package:six_on_six/features/league/presentation/league_screen.dart';
 import 'package:six_on_six/features/learning_path/presentation/home_screen.dart';
 import 'package:six_on_six/features/lesson/presentation/lesson_screen.dart';
+import 'package:six_on_six/features/profile/presentation/developer_screen.dart';
 import 'package:six_on_six/features/profile/presentation/profile_screen.dart';
 import 'package:six_on_six/features/profile/presentation/settings_screen.dart';
 import 'package:six_on_six/features/quests/presentation/quests_screen.dart';
@@ -77,17 +78,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          StatefulShellBranch(
+        ],
+      ),
+      // The profile opens from the learner's picture at the top of the Learn
+      // tab, as its own page above the tabs, rather than as a tab.
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+        routes: [
+          GoRoute(
+            path: 'settings',
+            builder: (context, state) => const SettingsScreen(),
             routes: [
               GoRoute(
-                path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'settings',
-                    builder: (context, state) => const SettingsScreen(),
-                  ),
-                ],
+                path: 'developer',
+                builder: (context, state) => const DeveloperScreen(),
               ),
             ],
           ),

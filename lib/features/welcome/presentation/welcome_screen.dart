@@ -63,21 +63,25 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Semantics(
-                      header: true,
-                      child: Text.rich(
-                        TextSpan(
-                          text: '6 On ',
-                          children: [
-                            TextSpan(
-                              text: 'Six',
-                              style: TextStyle(color: tokens.brandOrange),
-                            ),
-                          ],
-                        ),
-                        style: text.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: tokens.brandRed,
+                    // Wraps rather than shrinks, so large text sizes still
+                    // make the title bigger.
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text.rich(
+                          TextSpan(
+                            text: '6 On ',
+                            children: [
+                              TextSpan(
+                                text: 'Six',
+                                style: TextStyle(color: tokens.brandOrange),
+                              ),
+                            ],
+                          ),
+                          style: text.displaySmall?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: tokens.brandRed,
+                          ),
                         ),
                       ),
                     ),

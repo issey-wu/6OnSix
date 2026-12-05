@@ -46,7 +46,13 @@ class LessonScreen extends ConsumerStatefulWidget {
 }
 
 class _LessonScreenState extends ConsumerState<LessonScreen> {
-  static const _praise = ['Nice!', 'Clean pass!', 'Ace!', 'Kill!', 'Great!'];
+  static const _praise = [
+    'Nice!',
+    'Clean pass!',
+    'Ace!',
+    'Great set!',
+    'Great!',
+  ];
 
   late PathNode _node;
   LessonSession? _session;
@@ -60,6 +66,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   List<int> _cardGroup = const [];
   int _cardPos = 0;
   final Set<int> _cardsSeen = {};
+
+  /// On a replay the learner can turn the teaching cards off for the rest
+  /// of the lesson, and back on at any point from the top bar.
+  bool _cardsOff = false;
   int get _cardIndex => _cardGroup[_cardPos];
   int _attempt = 0;
   List<String> _options = const [];
@@ -157,6 +167,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   /// Shows any cards due before the current question, or else the
   /// question itself.
   void _showCardsOrQuestion() {
+    if (_cardsOff) {
+      _stage = _Stage.question;
+      return;
+    }
     final q = _session?.current;
     final due = [
       for (final i in _cardsBefore[q?.id] ?? const <int>[])
@@ -675,13 +689,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           ),
         ),
         if (isReplay)
-          TextButton(
-            // Skips every card left in the lesson, not just this group.
-            onPressed: () => setState(() {
-              _cardsSeen.addAll(List.generate(_cards.length, (i) => i));
-              _stage = _Stage.question;
-            }),
-            child: const Text('Skip'),
+          TextButton.icon(
+            key: const ValueKey('skip-cards'),
+            // Turns off every card left in the lesson, not just this group.
+            onPressed: _turnCardsOff,
+            icon: const Icon(Icons.fast_forward_rounded),
+            label: Text(_skipCardsLabel),
           ),
         _bottomButton(
           label: 'Continue',
@@ -697,6 +710,54 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       ],
     );
   }
+
+  /// The teaching cards still to come in this lesson, the one on screen
+  /// included.
+  int get _cardsLeft => {
+    for (final q in _session?.upcoming ?? const <Question>[])
+      ...?_cardsBefore[q.id],
+  }.difference(_cardsSeen).length;
+
+  String get _skipCardsLabel => _cardsLeft <= 1
+      ? 'Skip this teaching card'
+      : 'Skip all $_cardsLeft teaching cards';
+
+  void _turnCardsOff() {
+    setState(() {
+      _cardsOff = true;
+      _stage = _Stage.question;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Teaching cards are off for this lesson. Tap the book at the '
+            'top to turn them back on.',
+          ),
+          action: SnackBarAction(label: 'Turn on', onPressed: _turnCardsOn),
+        ),
+      );
+  }
+
+  /// Brings the cards back. Any cards for the question on screen show
+  /// straight away, unless it has already been answered.
+  void _turnCardsOn() {
+    if (!mounted || !_cardsOff) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() {
+      _cardsOff = false;
+      if (_lastCorrect == null && !_finishing) _showCardsOrQuestion();
+    });
+  }
+
+  Widget _cardsButton() => IconButton(
+    key: const ValueKey('cards-on'),
+    tooltip: 'Turn teaching cards back on',
+    icon: const Icon(Icons.menu_book_rounded),
+    color: AppTokens.of(context).textSecondary,
+    onPressed: _turnCardsOn,
+  );
 
   Widget _question(BuildContext context, LessonSession session, Course course) {
     final q = _shown!;
@@ -718,9 +779,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       children: [
         _topBar(
           session,
-          trailing: _hintButton(
-            course,
-            available: !answered && !_hintUsed && !_finishing,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_cardsOff && _cardsLeft > 0) _cardsButton(),
+              _hintButton(
+                course,
+                available: !answered && !_hintUsed && !_finishing,
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -740,6 +807,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                       text: _aceLine!,
                       action: _aceAction,
                       mood: _aceMood,
+                      // Smaller than elsewhere so he covers less of the
+                      // court on court questions.
+                      aceHeight: 100,
                     ),
                   ),
                 ),

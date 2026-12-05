@@ -330,12 +330,14 @@ class UnitHeader extends StatelessWidget {
 }
 
 /// Each unit's symbol: the six zones, the referee's whistle, the rotation
-/// arrows, and a team of six. Units past the fourth reuse them in order.
+/// arrows, a team of six, and the referee's raised hand (unit 5, coming
+/// soon). Units past the fifth reuse them in order.
 const List<IconData> _unitSymbols = [
   Icons.grid_view_rounded,
   Icons.sports_rounded,
   Icons.autorenew_rounded,
   Icons.groups_rounded,
+  Icons.front_hand_rounded,
 ];
 
 /// The symbol for unit [number], counting from 1.
@@ -582,11 +584,12 @@ class ShineBar extends StatelessWidget {
             ),
           ),
         ),
+        // The note is drawn twice: once in grey over the track, and once in
+        // white clipped to the filled part, so it stays readable as the fill
+        // passes under it.
         Positioned.fill(
-          right: height * 0.6,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: AnimatedSwitcher(
+          child: LayoutBuilder(
+            builder: (context, box) => AnimatedSwitcher(
               duration: motion(context, const Duration(milliseconds: 250)),
               reverseDuration: motion(
                 context,
@@ -596,14 +599,14 @@ class ShineBar extends StatelessWidget {
                   ? const SizedBox.shrink()
                   : ExcludeSemantics(
                       key: ValueKey(note),
-                      child: Text(
-                        note!,
-                        style: TextStyle(
-                          fontSize: height * 0.7,
-                          height: 1,
-                          fontWeight: FontWeight.w900,
-                          color: AppTokens.of(context).textSecondary,
-                        ),
+                      child: Stack(
+                        children: [
+                          _note(AppTokens.of(context).textSecondary),
+                          ClipRect(
+                            clipper: _LeftPart(box.maxWidth * value),
+                            child: _note(Colors.white),
+                          ),
+                        ],
                       ),
                     ),
             ),
@@ -612,4 +615,33 @@ class ShineBar extends StatelessWidget {
       ],
     ),
   );
+
+  Widget _note(Color color) => Padding(
+    padding: EdgeInsets.only(right: height * 0.6),
+    child: Align(
+      alignment: Alignment.centerRight,
+      child: Text(
+        note!,
+        style: TextStyle(
+          fontSize: height * 0.7,
+          height: 1,
+          fontWeight: FontWeight.w900,
+          color: color,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Keeps only the left [width] pixels of its child.
+class _LeftPart extends CustomClipper<Rect> {
+  const new(this.width);
+
+  final double width;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, width, size.height);
+
+  @override
+  bool shouldReclip(_LeftPart oldClipper) => oldClipper.width != width;
 }

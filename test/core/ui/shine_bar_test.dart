@@ -25,7 +25,14 @@ void main() {
   testWidgets('a note shows in the empty part of the bar', (tester) async {
     await tester.pumpWidget(_bar(note: '2 to go'));
     await tester.pumpAndSettle();
-    expect(find.text('2 to go'), findsOneWidget);
+    // A grey copy for the track and a white copy clipped to the fill, so the
+    // note stays readable when the fill reaches it.
+    expect(find.text('2 to go'), findsNWidgets(2));
+    final colours = tester
+        .widgetList<Text>(find.text('2 to go'))
+        .map((t) => t.style?.color)
+        .toSet();
+    expect(colours, contains(Colors.white));
 
     await tester.pumpWidget(_bar());
     await tester.pumpAndSettle();

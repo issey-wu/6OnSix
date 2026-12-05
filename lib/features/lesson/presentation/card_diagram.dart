@@ -447,7 +447,7 @@ class _FullCourt extends StatelessWidget {
         'Full court, 18 m long and 9 m wide. The net across the middle '
             'splits it into two halves, each 9 m by 9 m',
       'attack' =>
-        'Full court with an attack line 3 m from the net on each side',
+        'Full court with an attack line 3 m from the centre line on each side',
       'half' => 'Full court with one 9 m by 9 m half shaded',
       _ => 'Full volleyball court, 18 m long and 9 m wide',
     };
